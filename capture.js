@@ -1,5 +1,5 @@
 const params = new URL(location.href).searchParams;
-const campaign = params.get("campaign");
+const campaign = params.getAll("campaign").length === 1 ? params.get("campaign").trim() : null;
 const api = "https://plglyfsoahqckketfmkp.supabase.co/functions/v1";
 const status = document.querySelector("#status");
 const panel = document.querySelector("#campaign");
@@ -52,7 +52,10 @@ function newAccessId() {
 }
 
 async function requestDestination(endpoint) {
-  const response = await fetch(endpoint, { method: "POST", credentials: "omit", keepalive: true });
+  const response = await fetch(endpoint, {
+    method: "POST", body: "{}", credentials: "omit", keepalive: true,
+    redirect: "error", signal: globalThis.AbortSignal?.timeout?.(15000),
+  });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("capture_unavailable");
   const result = await response.json();
@@ -63,25 +66,13 @@ async function requestDestination(endpoint) {
   return { destination: url.href, recorded: [202, 200].includes(response.status) && (result.status === "accepted" || result.status === "recorded") };
 }
 
-async function capture(endpoint) {
+async function waitForCapture(pending, ms) {
   let timer;
   try {
-    const result = await Promise.race([
-      requestDestination(endpoint),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error("capture_timeout")), 1200);
-      }),
+    return await Promise.race([
+      pending,
+      new Promise(resolve => { timer = setTimeout(() => resolve(false), ms); }),
     ]);
-    if (result === null) {
-      panel.hidden = true;
-      show(status, "unavailable");
-      return false;
-    }
-    direct.href = result.destination;
-    return result.recorded;
-  } catch {
-    // The direct link keeps the GET route and the same UUID while POST can finish.
-    return false;
   } finally {
     clearTimeout(timer);
   }
@@ -118,7 +109,8 @@ async function saveContact(event, access, ensureCapture) {
   submit.disabled = true;
   show(contactStatus, "saving");
   try {
-    if (!await ensureCapture()) {
+    const destination = await ensureCapture();
+    if (!destination) {
       show(contactStatus, "accessError");
       submit.disabled = false;
       return;
@@ -133,6 +125,7 @@ async function saveContact(event, access, ensureCapture) {
     const response = await fetch(`${api}/radar-link-opt-in`, {
       signal: globalThis.AbortSignal?.timeout?.(12000),
       method: "POST",
+      redirect: "error",
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -157,6 +150,12 @@ async function saveContact(event, access, ensureCapture) {
     handle.disabled = true;
     authorize.disabled = true;
     show(contactStatus, verification && translations[language].verifyX ? "verifyX" : "saved");
+    if (translations[language].continuePrivacy) show(direct, "continuePrivacy");
+    // Never navigate away from a verification reference, or trust a URL parameter.
+    if (!proof && receipt?.status === "pending_verification" &&
+        new URL(destination).origin === "https://privacy.com.br") {
+      try { location.assign(destination); } catch { /* The direct link remains available. */ }
+    }
     return;
   } catch {
     show(contactStatus, "saveError");
@@ -169,8 +168,8 @@ function openCampaign() {
     show(status, "badCampaign");
     return;
   }
-  const source = params.get("source");
-  const placement = params.get("placement");
+  const source = params.get("source")?.trim().toLowerCase();
+  const placement = params.get("placement")?.trim().toLowerCase();
   const access = newAccessId();
   const query = new URLSearchParams({
     campaign,
@@ -182,13 +181,33 @@ function openCampaign() {
   direct.href = endpoint;
   panel.hidden = false;
   show(status, "empty");
-  let captured = capture(endpoint);
+  let confirmed;
+  async function capture() {
+    try {
+      const result = await requestDestination(endpoint);
+      if (!result) {
+        panel.hidden = true;
+        show(status, "unavailable");
+      } else if (!panel.hidden && !confirmed) {
+        direct.href = result.destination;
+        if (result.recorded) confirmed = result.destination;
+      }
+    } catch {
+      // The GET route remains available. A network failure is not a receipt.
+    }
+    return !panel.hidden && confirmed;
+  }
+
+  let pending = capture();
   async function ensureCapture() {
-    if (await captured) return true;
+    // A slow response received while filling out the form still counts.
+    if (!confirmed) await waitForCapture(pending, 4000);
     if (panel.hidden) return false;
-    // One bounded recovery per submit, reusing the original idempotency key.
-    captured = capture(endpoint);
-    return captured;
+    if (!confirmed) {
+      pending = capture();
+      await waitForCapture(pending, 8000);
+    }
+    return !panel.hidden && confirmed;
   }
   form.addEventListener("submit", (event) => void saveContact(event, access, ensureCapture));
 }

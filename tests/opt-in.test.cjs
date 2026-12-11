@@ -7,28 +7,33 @@ const path = require("node:path");
 const source = ["translations.js", "capture.js"].map(file =>
   fs.readFileSync(path.join(__dirname, "..", file), "utf8")).join("\n");
 
-function page(results, language = "pt") {
-  const calls = [], elements = {};
+function page(results, language = "pt", query = "campaign=demo&source=x&placement=bio") {
+  const calls = [], elements = {}, visits = [];
   const get = id => elements[id] ??= {
     dataset: {}, querySelectorAll: () => [], setAttribute() {}, reset() {}, focus() {},
     addEventListener(event, fn) { this[event] = fn; }
   };
+  get("#campaign").hidden = true; // Matches the initial HTML.
   const run = vm.createContext({
-    location: {href: "https://andre-macho.github.io/?campaign=demo&source=x&placement=bio"},
+    location: {href: "https://andre-macho.github.io/?" + query, assign: url => visits.push(url)},
     crypto: require("node:crypto").webcrypto, navigator: {language},
     URL, URLSearchParams, clearTimeout, setTimeout: fn => setTimeout(fn, 5),
     document: {documentElement: {}, querySelector: get, querySelectorAll: () => []},
     fetch: async (url, options) => {
       calls.push({url, options});
       const status = results.shift();
+      if (status === "slow") await new Promise(resolve => setTimeout(resolve, 9));
       if (status === "timeout") return new Promise(() => {});
       if (status === "offline") throw Error("offline");
       if (status === "verify") return {status:202, json:async()=>({status:"pending_verification",
         verification:{recipient:"@store",reference:"aaaabbbb-aaaa-4aaa-8aaa-aaaabbbbcccc"}})};
-      if (status === "redirect") return {status:200,ok:true,json:async()=>({destination:"https://example.org/",status:"redirect_only"})};
-      const code = typeof status === "number" ? status : 409;
+      if (status === "redirect") return {status:200,ok:true,json:async()=>({destination:"https://privacy.com.br/@fixture",status:"redirect_only"})};
+      if (url.endsWith("radar-link-opt-in") && status === 202) {
+        return {status:202,json:async()=>({status:"pending_verification"})};
+      }
+      const code = status === "slow" ? 202 : typeof status === "number" ? status : 409;
       return {ok: code < 300, status: code, json: async () => ({
-        destination: "https://example.org/", status: code === 202 ? "accepted" :
+        destination: "https://privacy.com.br/@fixture", status: code === 202 ? "accepted" :
           code === 200 ? "recorded" : status
       })};
     }
@@ -37,7 +42,7 @@ function page(results, language = "pt") {
   get("#x-handle").value = "@visitor";
   get("#authorized").checked = true;
   Object.assign(get('input[name="interest"]:checked'), {value:"promo_6_meses", checked:true});
-  return {calls, get, send: async () => {
+  return {calls, visits, get, send: async () => {
       get("#opt-in").submit({preventDefault(){}});
       await new Promise(resolve => setTimeout(resolve, 40));
       return get("#contact-status").dataset.i18n;
@@ -49,6 +54,7 @@ for (const language of ["pt","en","es"]) {
     const p = page(["timeout",200,202], language);
     assert.equal(await p.send(), "saved");
     assert.equal(p.calls.length,3);
+    assert.deepEqual(p.visits,["https://privacy.com.br/@fixture"]);
     assert.equal(p.calls[0].url,p.calls[1].url);
     const params = new URL(p.calls[0].url).searchParams;
     assert.equal(params.get("source"),"x");
@@ -67,8 +73,9 @@ for (const [results, expected] of [
   test(results.join("/") + " gives " + expected, async () => {
     const p = page(results);
     assert.equal(await p.send(),expected);
+    assert.deepEqual(p.visits,[]);
     assert.equal(p.get("#submit").disabled,false);
-    if (expected === "accessError") assert(p.calls.every(c => !c.options.body));
+    if (expected === "accessError") assert(p.calls.every(c => c.options.body === "{}"));
   });
 }
 test("revocation while capture is pending prevents submission",async () => {
@@ -76,11 +83,33 @@ test("revocation while capture is pending prevents submission",async () => {
   const result = p.send();
   p.get("#authorized").checked = false;
   assert.equal(await result,"reviewContact");
-  assert(p.calls.every(c => !c.options.body));
+  assert(p.calls.every(c => c.options.body === "{}"));
 });
 
 test("displays the private verification reference only on an eligible receipt", async () => {
   const p = page([202,"verify"]);
   assert.equal(await p.send(),"verifyX");
+  assert.deepEqual(p.visits,[]);
   assert.match(p.get("#contact-status").textContent,/@store.*RADAR aaaabbbb-aaaa-4aaa-8aaa-aaaabbbbcccc/);
+});
+
+test("late POST is retained while the visitor fills out the form",async()=>{
+  const p = page(["slow",202],"pt","campaign=%20demo%20&source=X&placement=Bio&utm_medium=social&destination=https://example.org");
+  await new Promise(resolve=>setTimeout(resolve,20));
+  assert.equal(await p.send(),"saved");
+  assert.equal(p.calls.length,2);
+  const params=new URL(p.calls[0].url).searchParams;
+  assert.equal(params.get("campaign"),"demo");
+  assert.equal(params.get("source"),"x");
+  assert.equal(params.get("placement"),"bio");
+  assert.equal(params.has("destination"),false);
+  assert.deepEqual(p.visits,["https://privacy.com.br/@fixture"]);
+});
+test("ambiguous or missing campaign does not submit",()=>{
+  for(const query of ["campaign=one&campaign=two","source=x","campaign=%2Ffoo"]) {
+    const p=page([],"pt",query);
+    assert.equal(p.calls.length,0);
+    assert.equal(p.get("#campaign").hidden,true);
+    assert.equal(p.get("#status").dataset.i18n,"badCampaign");
+  }
 });
