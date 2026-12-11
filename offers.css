@@ -33,7 +33,7 @@ details { border-top: 1px solid #d6c6dc; padding-top: .85rem; }
 summary { cursor: pointer; }
 .direct { display: block; padding: .85rem 0; color: #582960; font-weight: 650; text-underline-offset: .18em; }
 form { margin-top: .8rem; }
-input[type="email"] {
+#x-handle {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -43,6 +43,14 @@ input[type="email"] {
   font-size: 16px;
   padding: .65rem;
 }
+.languages { display: flex; flex-wrap: wrap; gap: .5rem; }
+.languages button {
+  padding: .4rem .65rem;
+  border: 1px solid #b5a1bf;
+  background: white;
+  color: #582960;
+}
+.languages button[aria-pressed="true"] { background: #63336e; border-color: #63336e; color: white; }
 .consent { padding: .8rem 0; }
 button:disabled { opacity: .7; cursor: wait; }
 :focus-visible { outline: 3px solid #9543a7; outline-offset: 3px; }

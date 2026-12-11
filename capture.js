@@ -5,10 +5,38 @@ const status = document.querySelector("#status");
 const panel = document.querySelector("#campaign");
 const direct = document.querySelector("#continue");
 const form = document.querySelector("#opt-in");
-const email = document.querySelector("#email");
+const handle = document.querySelector("#x-handle");
 const authorize = document.querySelector("#authorized");
 const submit = document.querySelector("#submit");
 const contactStatus = document.querySelector("#contact-status");
+const languageGroup = document.querySelector("#languages");
+const languageButtons = [...languageGroup.querySelectorAll("[data-language]")];
+const handlePattern = /^@[a-z0-9_]{1,15}$/i;
+let language = "pt";
+
+function show(element, key) {
+  element.dataset.i18n = key;
+  element.textContent = translations[language][key];
+}
+
+function setLanguage(next) {
+  language = next;
+  document.documentElement.lang = language;
+  languageGroup.setAttribute("aria-label", translations[language].language);
+  handle.placeholder = translations[language].placeholder;
+  for (const element of document.querySelectorAll("[data-i18n]")) {
+    show(element, element.dataset.i18n);
+  }
+  for (const button of languageButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.language === language));
+  }
+}
+
+const browserLanguage = navigator.language?.toLowerCase().split(/[-_]/)[0];
+setLanguage(["pt", "en", "es"].includes(browserLanguage) ? browserLanguage : "pt");
+for (const button of languageButtons) {
+  button.addEventListener("click", () => setLanguage(button.dataset.language));
+}
 
 function newAccessId() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -42,7 +70,7 @@ async function capture(endpoint) {
     ]);
     if (result === null) {
       panel.hidden = true;
-      status.textContent = "Esta campanha está indisponível.";
+      show(status, "unavailable");
       return false;
     }
     direct.href = result.destination;
@@ -57,22 +85,34 @@ async function capture(endpoint) {
 
 async function saveContact(event, access, captured) {
   event.preventDefault();
-  if (!authorize.checked || !form.reportValidity()) return;
+  if (submit.disabled) return;
+  const suppliedHandle = handle.value.trim();
+  if (!handlePattern.test(suppliedHandle)) {
+    show(contactStatus, "invalidHandle");
+    handle.focus();
+    return;
+  }
+  if (!authorize.checked) {
+    show(contactStatus, "consentRequired");
+    authorize.focus();
+    return;
+  }
   const plan = document.querySelector('input[name="interest"]:checked');
   if (!plan) {
-    contactStatus.textContent = "Escolha um plano para participar da promoção.";
+    show(contactStatus, "planRequired");
     document.querySelector('input[name="interest"]')?.focus();
     return;
   }
   const payload = {
     access,
-    email: email.value.trim(),
+    x_handle: suppliedHandle,
+    language,
     interest: plan.value,
-    consent_version: "welcome-offers-v1",
+    consent_version: "x-welcome-offers-v1",
     authorized: authorize.checked,
   };
   submit.disabled = true;
-  contactStatus.textContent = "Registrando seu interesse…";
+  show(contactStatus, "saving");
   try {
     await captured;
     const response = await fetch(`${api}/radar-link-opt-in`, {
@@ -83,19 +123,19 @@ async function saveContact(event, access, captured) {
     });
     if (response.status !== 202) throw new Error("opt_in_unavailable");
     form.reset();
-    email.disabled = true;
+    handle.disabled = true;
     authorize.disabled = true;
-    contactStatus.textContent = "Obrigada! Seu contato foi registrado e aguarda verificação.";
+    show(contactStatus, "saved");
     return;
   } catch {
-    contactStatus.textContent = "Não foi possível confirmar o registro. Você pode tentar de novo ou ir direto ao perfil.";
+    show(contactStatus, "saveError");
     submit.disabled = false;
   }
 }
 
 function openCampaign() {
   if (!campaign || !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(campaign)) {
-    status.textContent = "Abra o link completo da campanha.";
+    show(status, "badCampaign");
     return;
   }
   const source = params.get("source");
@@ -110,7 +150,7 @@ function openCampaign() {
   const endpoint = `${api}/radar-link-capture?${query}`;
   direct.href = endpoint;
   panel.hidden = false;
-  status.textContent = "";
+  show(status, "empty");
   const captured = capture(endpoint);
   form.addEventListener("submit", (event) => void saveContact(event, access, captured));
 }
