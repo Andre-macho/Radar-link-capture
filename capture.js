@@ -63,22 +63,10 @@ async function requestDestination(endpoint) {
   if (url.protocol !== "https:" || url.username || url.password || url.port) {
     throw new Error("invalid_destination");
   }
-  return { destination: url.href, recorded: [202, 200].includes(response.status) && (result.status === "accepted" || result.status === "recorded") };
+  return { destination: url.href };
 }
 
-async function waitForCapture(pending, ms) {
-  let timer;
-  try {
-    return await Promise.race([
-      pending,
-      new Promise(resolve => { timer = setTimeout(() => resolve(false), ms); }),
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function saveContact(event, access, ensureCapture) {
+async function saveContact(event, context) {
   event.preventDefault();
   if (submit.disabled) return;
   const suppliedHandle = handle.value.trim();
@@ -99,7 +87,7 @@ async function saveContact(event, access, ensureCapture) {
     return;
   }
   const payload = {
-    access,
+    ...context,
     x_handle: suppliedHandle,
     language,
     interest: plan.value,
@@ -109,13 +97,8 @@ async function saveContact(event, access, ensureCapture) {
   submit.disabled = true;
   show(contactStatus, "saving");
   try {
-    const destination = await ensureCapture();
-    if (!destination) {
-      show(contactStatus, "accessError");
-      submit.disabled = false;
-      return;
-    }
-    // Do not send a stale selection if consent changed during recovery.
+    // Commit access and consent together. Never wait for the analytics POST.
+    await Promise.resolve();
     if (!authorize.checked || handle.value.trim() !== suppliedHandle ||
         plan.checked === false || language !== payload.language) {
       show(contactStatus, "reviewContact");
@@ -123,6 +106,7 @@ async function saveContact(event, access, ensureCapture) {
       return;
     }
     const response = await fetch(`${api}/radar-link-opt-in`, {
+      keepalive: true,
       signal: globalThis.AbortSignal?.timeout?.(12000),
       method: "POST",
       redirect: "error",
@@ -139,6 +123,14 @@ async function saveContact(event, access, ensureCapture) {
     if (response.status !== 202) throw new Error("opt_in_unavailable");
     let receipt;
     try { receipt = await response.json(); } catch { /* Older responses may omit details. */ }
+    let destination;
+    try {
+      const candidate = new URL(receipt?.destination);
+      if (candidate.origin === "https://privacy.com.br" && !candidate.username && !candidate.password) {
+        destination = candidate.href;
+        direct.href = destination;
+      }
+    } catch { /* Keep the campaign link if an older receipt omits its destination. */ }
     const proof = receipt?.verification;
     if (receipt?.status === "pending_verification" &&
         typeof proof?.recipient === "string" && handlePattern.test(proof.recipient) &&
@@ -153,7 +145,7 @@ async function saveContact(event, access, ensureCapture) {
     if (translations[language].continuePrivacy) show(direct, "continuePrivacy");
     // Never navigate away from a verification reference, or trust a URL parameter.
     if (!proof && receipt?.status === "pending_verification" &&
-        new URL(destination).origin === "https://privacy.com.br") {
+        destination) {
       try { location.assign(destination); } catch { /* The direct link remains available. */ }
     }
     return;
@@ -171,45 +163,31 @@ function openCampaign() {
   const source = params.get("source")?.trim().toLowerCase();
   const placement = params.get("placement")?.trim().toLowerCase();
   const access = newAccessId();
-  const query = new URLSearchParams({
+  const context = {
     campaign,
     access,
     source: ["x", "web", "instagram", "facebook", "whatsapp"].includes(source) ? source : "other",
     placement: ["bio", "post", "photo", "video"].includes(placement) ? placement : "other",
-  });
-  const endpoint = `${api}/radar-link-capture?${query}`;
+  };
+  const endpoint = `${api}/radar-link-capture?${new URLSearchParams(context)}`;
   direct.href = endpoint;
   panel.hidden = false;
   show(status, "empty");
-  let confirmed;
-  async function capture() {
-    try {
-      const result = await requestDestination(endpoint);
-      if (!result) {
-        panel.hidden = true;
-        show(status, "unavailable");
-      } else if (!panel.hidden && !confirmed) {
-        direct.href = result.destination;
-        if (result.recorded) confirmed = result.destination;
-      }
-    } catch {
-      // The GET route remains available. A network failure is not a receipt.
+  // A late analytics result must never overwrite the plan-specific receipt.
+  let participating = false;
+  requestDestination(endpoint).then(result => {
+    if (participating) return;
+    if (!result) {
+      panel.hidden = true;
+      show(status, "unavailable");
+    } else {
+      direct.href = result.destination;
     }
-    return !panel.hidden && confirmed;
-  }
-
-  let pending = capture();
-  async function ensureCapture() {
-    // A slow response received while filling out the form still counts.
-    if (!confirmed) await waitForCapture(pending, 4000);
-    if (panel.hidden) return false;
-    if (!confirmed) {
-      pending = capture();
-      await waitForCapture(pending, 8000);
-    }
-    return !panel.hidden && confirmed;
-  }
-  form.addEventListener("submit", (event) => void saveContact(event, access, ensureCapture));
+  }).catch(() => { /* The GET fallback and transactional opt-in remain available. */ });
+  form.addEventListener("submit", event => {
+    participating = true;
+    void saveContact(event, context);
+  });
 }
 
 if (document.prerendering) {

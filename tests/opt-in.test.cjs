@@ -25,11 +25,13 @@ function page(results, language = "pt", query = "campaign=demo&source=x&placemen
       if (status === "slow") await new Promise(resolve => setTimeout(resolve, 9));
       if (status === "timeout") return new Promise(() => {});
       if (status === "offline") throw Error("offline");
+      if (status === "plan") return {status:202,json:async()=>({status:"pending_verification",destination:"https://privacy.com.br/plan6"})};
+      if (status === "unsafe") return {status:202,json:async()=>({status:"pending_verification",destination:"https://privacy.com.br@other.example/"})};
       if (status === "verify") return {status:202, json:async()=>({status:"pending_verification",
         verification:{recipient:"@store",reference:"aaaabbbb-aaaa-4aaa-8aaa-aaaabbbbcccc"}})};
       if (status === "redirect") return {status:200,ok:true,json:async()=>({destination:"https://privacy.com.br/@fixture",status:"redirect_only"})};
       if (url.endsWith("radar-link-opt-in") && status === 202) {
-        return {status:202,json:async()=>({status:"pending_verification"})};
+        return {status:202,json:async()=>({status:"pending_verification",destination:"https://privacy.com.br/@fixture"})};
       }
       const code = status === "slow" ? 202 : typeof status === "number" ? status : 409;
       return {ok: code < 300, status: code, json: async () => ({
@@ -51,22 +53,22 @@ function page(results, language = "pt", query = "campaign=demo&source=x&placemen
 
 for (const language of ["pt","en","es"]) {
   test(language + " recovers the same access before sending consent", async () => {
-    const p = page(["timeout",200,202], language);
+    const p = page(["timeout",202], language);
     assert.equal(await p.send(), "saved");
-    assert.equal(p.calls.length,3);
+    assert.equal(p.calls.length,2);
     assert.deepEqual(p.visits,["https://privacy.com.br/@fixture"]);
-    assert.equal(p.calls[0].url,p.calls[1].url);
+    assert.match(p.calls[1].url,/radar-link-opt-in$/);
     const params = new URL(p.calls[0].url).searchParams;
     assert.equal(params.get("source"),"x");
     assert.equal(params.get("placement"),"bio");
-    assert.deepEqual(JSON.parse(p.calls[2].options.body), {
-      access:params.get("access"), x_handle:"@visitor", language, interest:"promo_6_meses",
+    assert.deepEqual(JSON.parse(p.calls[1].options.body), {
+      campaign:"demo",source:"x",placement:"bio",access:params.get("access"), x_handle:"@visitor", language, interest:"promo_6_meses",
       consent_version:"x-welcome-offers-v1", authorized:true
     });
   });
 }
 for (const [results, expected] of [
-  [["redirect","redirect"],"accessError"], [["offline","timeout"],"accessError"], [[503,503],"accessError"],
+  [[503,503],"saveError"],
   [[202,"conflict"],"contactConflict"], [[202,"access_unavailable"],"accessExpired"],
   [[202,"offline"],"saveError"]
 ]) {
@@ -75,10 +77,9 @@ for (const [results, expected] of [
     assert.equal(await p.send(),expected);
     assert.deepEqual(p.visits,[]);
     assert.equal(p.get("#submit").disabled,false);
-    if (expected === "accessError") assert(p.calls.every(c => c.options.body === "{}"));
   });
 }
-test("revocation while capture is pending prevents submission",async () => {
+test("revocation before submit dispatch prevents submission",async () => {
   const p = page(["timeout",202]);
   const result = p.send();
   p.get("#authorized").checked = false;
@@ -112,4 +113,19 @@ test("ambiguous or missing campaign does not submit",()=>{
     assert.equal(p.get("#campaign").hidden,true);
     assert.equal(p.get("#status").dataset.i18n,"badCampaign");
   }
+});
+
+for (const failed of ["offline","redirect",503,"slow","timeout"]) {
+  test("atomic participation despite capture " + failed, async () => {
+    const p = page([failed,"plan"]);
+    assert.equal(await p.send(),"saved");
+    assert.equal(p.calls.length,2);
+    assert.deepEqual(p.visits,["https://privacy.com.br/plan6"]);
+    assert.equal(p.get("#continue").href,p.visits[0]);
+  });
+}
+test("no navigation to an untrusted destination", async()=>{
+  const p=page(["offline","unsafe"]);
+  await p.send();
+  assert.deepEqual(p.visits,[]);
 });
