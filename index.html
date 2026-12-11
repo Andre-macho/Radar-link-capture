@@ -5,18 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://plglyfsoahqckketfmkp.supabase.co; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://plglyfsoahqckketfmkp.supabase.co; base-uri 'none'; form-action 'none'">
   <title data-i18n="title">Radar · Escolha sua promoção</title>
-  <link rel="stylesheet" href="./offers.css?v=x-lang-v1">
+  <link rel="stylesheet" href="./offers.css?v=x-visual-v1">
   <script src="./translations.js?v=x-lang-v1" defer></script>
   <script src="./capture.js?v=x-lang-v1" defer></script>
 </head>
 <body>
   <main>
     <div id="languages" class="languages" role="group" aria-label="Idioma">
-      <button type="button" data-language="pt" aria-label="Português" aria-pressed="true"><span aria-hidden="true">🇧🇷</span> PT</button>
-      <button type="button" data-language="en" aria-label="English" aria-pressed="false"><span aria-hidden="true">🇬🇧</span> EN</button>
-      <button type="button" data-language="es" aria-label="Español" aria-pressed="false"><span aria-hidden="true">🇪🇸</span> ES</button>
+      <button type="button" data-language="pt" aria-label="Português" aria-pressed="true">
+        <svg class="language-flag" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true" focusable="false">
+          <rect width="30" height="20" fill="#009739"/>
+          <path d="M3 10 15 2.3 27 10 15 17.7Z" fill="#ffdf00"/>
+          <circle cx="15" cy="10" r="4.6" fill="#002776"/>
+          <path d="M10.6 9a10 10 0 0 1 8.3 3.3" fill="none" stroke="#fff" stroke-width="1"/>
+        </svg>
+        PT
+      </button>
+      <button type="button" data-language="en" aria-label="English" aria-pressed="false">
+        <svg class="language-flag" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true" focusable="false">
+          <rect width="30" height="20" fill="#012169"/>
+          <path d="m0 0 30 20M30 0 0 20" stroke="#fff" stroke-width="4"/>
+          <path d="M0 0l15 10m15 10L15 10m15-10L15 10M0 20l15-10" stroke="#c8102e" stroke-width="1.5"/>
+          <path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/>
+          <path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="3.5"/>
+        </svg>
+        EN
+      </button>
+      <button type="button" data-language="es" aria-label="Español" aria-pressed="false">
+        <svg class="language-flag" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true" focusable="false">
+          <rect width="30" height="20" fill="#aa151b"/>
+          <path d="M0 5h30v10H0z" fill="#f1bf00"/>
+          <path d="M7 8h4v4.5L9 14l-2-1.5z" fill="#aa151b"/>
+          <path d="M7.5 7h3M9 8.5v4" stroke="#aa151b" stroke-width=".7"/>
+          <path d="M8 10h2v2H8z" fill="#f1bf00"/>
+        </svg>
+        ES
+      </button>
     </div>
     <p id="status" role="status" data-i18n="opening">Abrindo a campanha…</p>
     <section id="campaign" hidden>
