@@ -58,10 +58,16 @@ async function capture(endpoint) {
 async function saveContact(event, access, captured) {
   event.preventDefault();
   if (!authorize.checked || !form.reportValidity()) return;
+  const plan = document.querySelector('input[name="interest"]:checked');
+  if (!plan) {
+    contactStatus.textContent = "Escolha um plano para participar da promoção.";
+    document.querySelector('input[name="interest"]')?.focus();
+    return;
+  }
   const payload = {
     access,
     email: email.value.trim(),
-    interest: document.querySelector('input[name="interest"]:checked')?.value ?? "general",
+    interest: plan.value,
     consent_version: "welcome-offers-v1",
     authorized: authorize.checked,
   };

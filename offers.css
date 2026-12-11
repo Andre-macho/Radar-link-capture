@@ -11,10 +11,13 @@ main { max-width: 36rem; margin: 0 auto; padding: clamp(1rem, 5vw, 2.5rem); }
 h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.12; margin-bottom: .65rem; }
 fieldset { border: 1px solid #d6c6dc; border-radius: .75rem; padding: .75rem; margin: 1.4rem 0; }
 legend, summary { font-weight: 650; }
-small { font-weight: normal; }
-fieldset label, .consent { display: flex; gap: .65rem; align-items: start; padding: .5rem; }
+.plan, .consent { display: flex; gap: .65rem; align-items: start; padding: .65rem; }
+.plan { border: 1px solid #d6c6dc; border-radius: .65rem; background: white; cursor: pointer; }
+.plan + .plan { margin-top: .5rem; }
+.plan strong, .plan span span { display: block; }
+.plan:has(input:checked) { border-color: #63336e; background: #f4e8f6; }
 input[type="radio"], input[type="checkbox"] { accent-color: #63336e; margin-top: .36rem; }
-.primary, button {
+button {
   display: inline-block;
   border: 0;
   border-radius: .65rem;
@@ -26,8 +29,10 @@ input[type="radio"], input[type="checkbox"] { accent-color: #63336e; margin-top:
   text-decoration: none;
   cursor: pointer;
 }
-details { margin-top: 1.5rem; border-top: 1px solid #d6c6dc; padding-top: 1rem; }
+details { border-top: 1px solid #d6c6dc; padding-top: .85rem; }
 summary { cursor: pointer; }
+.direct { display: block; padding: .85rem 0; color: #582960; font-weight: 650; text-underline-offset: .18em; }
+form { margin-top: .8rem; }
 input[type="email"] {
   display: block;
   box-sizing: border-box;
