@@ -121,25 +121,24 @@ button:disabled { opacity: .7; cursor: wait; }
 }
 
 @media (max-width: 899px) {
-  .signature {
+  body > .signature {
     padding: 0;
     background: none;
-    text-shadow: 0 1px 3px rgba(24, 10, 30, .85), 0 2px 9px rgba(24, 10, 30, .6);
+    border: 0;
+    box-shadow: none;
+    color: #fff;
+    font-weight: 900;
+    text-shadow: 0 1px 3px rgba(24, 10, 30, .8), 0 2px 7px rgba(24, 10, 30, .45);
   }
 
-  main {
-    width: calc(100% - clamp(12px, 4vw, 28px));
+  body > main {
+    width: calc(100% - 28px);
     margin-inline: auto;
     padding-inline: clamp(.75rem, 3vw, 1.5rem);
     border-radius: 20px;
-  }
-
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    main {
-      background: rgba(255, 249, 255, .81);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-    }
+    background: rgba(255, 249, 255, .81);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
   .plan { padding-block: .5rem; }
