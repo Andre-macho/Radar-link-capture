@@ -41,17 +41,22 @@ main {
   }
 }
 
-main::before {
-  content: "Casal Atrevido40";
-  display: block;
-  margin-bottom: 1rem;
+.signature {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: .24em .5em .3em;
+  border-radius: .55em;
+  background: rgba(30, 12, 37, .62);
+  color: #fff;
   font-family: "Segoe UI Black", "Arial Black", system-ui, sans-serif;
-  font-size: clamp(1.5rem, 7.5vw, 2.15rem);
+  font-size: clamp(1.25rem, 4.5vw, 2rem);
   font-weight: 900;
-  letter-spacing: -.045em;
-  line-height: 1.12;
-  text-align: center;
-  color: #521c50;
+  letter-spacing: .01em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 6px rgba(20, 8, 24, .65);
+  pointer-events: none;
 }
 h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.12; margin-bottom: .65rem; }
 fieldset { min-inline-size: 0; border: 1px solid #d6c6dc; border-radius: .75rem; padding: .75rem; margin: 1.4rem 0; }
@@ -111,11 +116,18 @@ button:disabled { opacity: .7; cursor: wait; }
 #status:empty, #contact-status:empty { display: none; }
 
 @media (width < 900px) {
-  body { display: grid; align-items: center; }
+  body { display: grid; grid-template-rows: auto 1fr; gap: 1rem; align-items: center; }
   main { width: 100%; min-width: 0; }
 }
 
 @media (min-width: 900px) {
+  .signature {
+    position: absolute;
+    top: clamp(1.25rem, 4vh, 3rem);
+    left: clamp(1.5rem, 4vw, 3.5rem);
+    max-width: 46vw;
+  }
+
   body {
     display: flex;
     justify-content: flex-end;
