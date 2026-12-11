@@ -3,20 +3,44 @@
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   color: #271b31;
-  background: #f9f4fa;
+  background: #e9dcec;
 }
 
-body { margin: 0; }
-main { max-width: 36rem; margin: 0 auto; padding: clamp(1rem, 5vw, 2.5rem); }
+body {
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(.75rem, 4vw, 2rem);
+  background-color: #e9dcec;
+  background-image:
+    linear-gradient(145deg, rgba(250, 240, 252, .48), rgba(56, 28, 68, .32)),
+    url("./wallpaper.jpg"),
+    linear-gradient(145deg, #faedf4, #ceb6db 60%, #957ea8);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 41rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 5vw, 2.5rem);
+  border: 1px solid rgba(255, 255, 255, .85);
+  border-radius: 1.15rem;
+  background: rgba(255, 250, 255, .94);
+  box-shadow: 0 1rem 3rem rgba(39, 27, 49, .2);
+}
 h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.12; margin-bottom: .65rem; }
-fieldset { border: 1px solid #d6c6dc; border-radius: .75rem; padding: .75rem; margin: 1.4rem 0; }
+fieldset { min-inline-size: 0; border: 1px solid #d6c6dc; border-radius: .75rem; padding: .75rem; margin: 1.4rem 0; }
 legend, summary { font-weight: 650; }
 .plan, .consent { display: flex; gap: .65rem; align-items: start; padding: .65rem; }
 .plan { border: 1px solid #d6c6dc; border-radius: .65rem; background: white; cursor: pointer; }
 .plan + .plan { margin-top: .5rem; }
 .plan strong, .plan span span { display: block; }
 .plan:has(input:checked) { border-color: #63336e; background: #f4e8f6; }
-input[type="radio"], input[type="checkbox"] { accent-color: #63336e; margin-top: .36rem; }
+input[type="radio"], input[type="checkbox"] { accent-color: #63336e; margin-top: .36rem; flex: none; }
 button {
   display: inline-block;
   border: 0;
@@ -45,10 +69,19 @@ form { margin-top: .8rem; }
 }
 .languages { display: flex; flex-wrap: wrap; gap: .5rem; }
 .languages button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
   padding: .4rem .65rem;
   border: 1px solid #b5a1bf;
   background: white;
   color: #582960;
+}
+.language-flag {
+  flex: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(39, 27, 49, .25);
 }
 .languages button[aria-pressed="true"] { background: #63336e; border-color: #63336e; color: white; }
 .consent { padding: .8rem 0; }
