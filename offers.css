@@ -94,13 +94,20 @@ button:disabled { opacity: .7; cursor: wait; }
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    padding-block: 0;
     padding-right: 0;
     background-position: 12% center;
   }
 
   main {
+    --card-block-margin: clamp(20px, 3vh, 40px);
+    align-self: center;
     width: 100%;
     max-width: min(460px, 44vw);
-    margin: 0 clamp(24px, 4vw, 56px) 0 0;
+    max-height: calc(100vh - 48px);
+    max-height: min(calc(100dvh - 48px), calc(100dvh - 2 * var(--card-block-margin)));
+    margin-block: var(--card-block-margin);
+    margin-inline: 0 clamp(24px, 4vw, 56px);
+    overflow-y: auto;
   }
 }
