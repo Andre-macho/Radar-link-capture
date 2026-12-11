@@ -27,10 +27,31 @@ main {
   max-width: 41rem;
   margin: 0 auto;
   padding: clamp(1rem, 5vw, 2.5rem);
-  border: 1px solid rgba(255, 255, 255, .85);
+  border: 1px solid rgba(255, 255, 255, .68);
   border-radius: 1.15rem;
-  background: rgba(255, 250, 255, .89);
-  box-shadow: 0 .75rem 2.5rem rgba(39, 27, 49, .16);
+  background: rgba(255, 250, 255, .93);
+  box-shadow: 0 1rem 3rem rgba(39, 17, 49, .2);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  main {
+    background: linear-gradient(155deg, rgba(255, 251, 255, .87), rgba(249, 239, 250, .79));
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
+main::before {
+  content: "Casal Atrevido40";
+  display: block;
+  margin-bottom: 1rem;
+  font-family: "Segoe UI Black", "Arial Black", system-ui, sans-serif;
+  font-size: clamp(1.5rem, 7.5vw, 2.15rem);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+  text-align: center;
+  color: #521c50;
 }
 h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.12; margin-bottom: .65rem; }
 fieldset { min-inline-size: 0; border: 1px solid #d6c6dc; border-radius: .75rem; padding: .75rem; margin: 1.4rem 0; }
@@ -88,6 +109,11 @@ form { margin-top: .8rem; }
 button:disabled { opacity: .7; cursor: wait; }
 :focus-visible { outline: 3px solid #9543a7; outline-offset: 3px; }
 #status:empty, #contact-status:empty { display: none; }
+
+@media (width < 900px) {
+  body { display: grid; align-items: center; }
+  main { width: 100%; min-width: 0; }
+}
 
 @media (min-width: 900px) {
   body {
