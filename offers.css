@@ -7,7 +7,6 @@
 }
 
 body {
-  --wallpaper: url("./wallpaper.jpg");
   box-sizing: border-box;
   min-height: 100vh;
   margin: 0;
@@ -15,7 +14,7 @@ body {
   background-color: #e9dcec;
   background-image:
     linear-gradient(145deg, rgba(250, 240, 252, .28), rgba(56, 28, 68, .22)),
-    var(--wallpaper),
+    url("./wallpaper.jpg"),
     linear-gradient(145deg, #faedf4, #ceb6db 60%, #957ea8);
   background-size: cover;
   background-position: center 15%;
@@ -31,7 +30,7 @@ main {
   border: 1px solid rgba(255, 255, 255, .85);
   border-radius: 1.15rem;
   background: rgba(255, 250, 255, .89);
-  box-shadow: 0 1rem 3rem rgba(39, 27, 49, .2);
+  box-shadow: 0 .75rem 2.5rem rgba(39, 27, 49, .16);
 }
 h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.12; margin-bottom: .65rem; }
 fieldset { min-inline-size: 0; border: 1px solid #d6c6dc; border-radius: .75rem; padding: .75rem; margin: 1.4rem 0; }
@@ -92,30 +91,16 @@ button:disabled { opacity: .7; cursor: wait; }
 
 @media (min-width: 900px) {
   body {
-    --desktop-right-inset: clamp(16px, 3vw, 40px);
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    padding-right: var(--desktop-right-inset);
-    padding-left: 16px;
-    background-image: linear-gradient(145deg, #faedf4, #ceb6db 60%, #957ea8);
+    padding-right: 0;
     background-position: 12% center;
   }
 
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0 45% 0 0;
-    pointer-events: none;
-    background-image: var(--wallpaper);
-    background-position: inherit;
-    background-repeat: no-repeat;
-    background-size: contain;
-  }
-
   main {
-    width: calc(44vw - var(--desktop-right-inset));
-    max-width: 440px;
-    margin: 0;
+    width: 100%;
+    max-width: min(460px, 44vw);
+    margin: 0 clamp(24px, 4vw, 56px) 0 0;
   }
 }
