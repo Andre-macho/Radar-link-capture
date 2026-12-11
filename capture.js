@@ -13,10 +13,14 @@ const languageGroup = document.querySelector("#languages");
 const languageButtons = [...languageGroup.querySelectorAll("[data-language]")];
 const handlePattern = /^@[a-z0-9_]{1,15}$/i;
 let language = "pt";
+let verification;
 
 function show(element, key) {
   element.dataset.i18n = key;
-  element.textContent = translations[language][key];
+  const text = translations[language][key];
+  element.textContent = key === "verifyX" && verification
+    ? text.replace("{recipient}", verification.recipient).replace("{code}", "RADAR " + verification.reference)
+    : text;
 }
 
 function setLanguage(next) {
@@ -56,7 +60,7 @@ async function requestDestination(endpoint) {
   if (url.protocol !== "https:" || url.username || url.password || url.port) {
     throw new Error("invalid_destination");
   }
-  return { destination: url.href, recorded: [202, 200].includes(response.status) && result.status !== "redirect_only" };
+  return { destination: url.href, recorded: [202, 200].includes(response.status) && (result.status === "accepted" || result.status === "recorded") };
 }
 
 async function capture(endpoint) {
@@ -83,7 +87,7 @@ async function capture(endpoint) {
   }
 }
 
-async function saveContact(event, access, captured) {
+async function saveContact(event, access, ensureCapture) {
   event.preventDefault();
   if (submit.disabled) return;
   const suppliedHandle = handle.value.trim();
@@ -114,18 +118,45 @@ async function saveContact(event, access, captured) {
   submit.disabled = true;
   show(contactStatus, "saving");
   try {
-    await captured;
+    if (!await ensureCapture()) {
+      show(contactStatus, "accessError");
+      submit.disabled = false;
+      return;
+    }
+    // Do not send a stale selection if consent changed during recovery.
+    if (!authorize.checked || handle.value.trim() !== suppliedHandle ||
+        plan.checked === false || language !== payload.language) {
+      show(contactStatus, "reviewContact");
+      submit.disabled = false;
+      return;
+    }
     const response = await fetch(`${api}/radar-link-opt-in`, {
+      signal: globalThis.AbortSignal?.timeout?.(12000),
       method: "POST",
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+    if (response.status === 409) {
+      const result = await response.json();
+      show(contactStatus, result.status === "conflict" ? "contactConflict" : "accessExpired");
+      submit.disabled = false;
+      return;
+    }
     if (response.status !== 202) throw new Error("opt_in_unavailable");
+    let receipt;
+    try { receipt = await response.json(); } catch { /* Older responses may omit details. */ }
+    const proof = receipt?.verification;
+    if (receipt?.status === "pending_verification" &&
+        typeof proof?.recipient === "string" && handlePattern.test(proof.recipient) &&
+        typeof proof.reference === "string" &&
+        /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(proof.reference)) {
+      verification = proof;
+    }
     form.reset();
     handle.disabled = true;
     authorize.disabled = true;
-    show(contactStatus, "saved");
+    show(contactStatus, verification && translations[language].verifyX ? "verifyX" : "saved");
     return;
   } catch {
     show(contactStatus, "saveError");
@@ -151,8 +182,15 @@ function openCampaign() {
   direct.href = endpoint;
   panel.hidden = false;
   show(status, "empty");
-  const captured = capture(endpoint);
-  form.addEventListener("submit", (event) => void saveContact(event, access, captured));
+  let captured = capture(endpoint);
+  async function ensureCapture() {
+    if (await captured) return true;
+    if (panel.hidden) return false;
+    // One bounded recovery per submit, reusing the original idempotency key.
+    captured = capture(endpoint);
+    return captured;
+  }
+  form.addEventListener("submit", (event) => void saveContact(event, access, ensureCapture));
 }
 
 if (document.prerendering) {
