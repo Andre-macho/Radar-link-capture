@@ -5,14 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://plglyfsoahqckketfmkp.supabase.co; base-uri 'none'; form-action 'none'">
-  <title>Radar</title>
-  <script src="./capture.js" defer></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://plglyfsoahqckketfmkp.supabase.co; base-uri 'none'; form-action 'none'">
+  <title>Radar · Escolha seu interesse</title>
+  <link rel="stylesheet" href="./offers.css">
+  <script src="./capture.js?v=offers-v1" defer></script>
 </head>
 <body>
   <main>
-    <p id="status" role="status">Encaminhando ao destino da campanha…</p>
-    <a id="continue" hidden rel="noreferrer">Continuar</a>
+    <p id="status" role="status">Abrindo a campanha…</p>
+    <section id="campaign" hidden>
+      <h1>O que você quer conhecer?</h1>
+      <p>Escolha o que mais te interessa ou vá direto para o perfil.</p>
+      <fieldset id="interests">
+        <legend>Seu interesse <small>(opcional)</small></legend>
+        <label><input type="radio" name="interest" value="promotions"> Promoções</label>
+        <label><input type="radio" name="interest" value="plans"> Modelos de assinatura</label>
+        <label><input type="radio" name="interest" value="benefits"> Vantagens</label>
+      </fieldset>
+      <a id="continue" class="primary" rel="noreferrer">Ir direto ao perfil</a>
+      <details id="contact">
+        <summary>Quero deixar meu contato</summary>
+        <p>Vai ser um prazer ter você por perto. Se quiser novidades, deixe seu e-mail.</p>
+        <form id="opt-in">
+          <label for="email">Seu e-mail</label>
+          <input id="email" type="email" autocomplete="email" maxlength="254" required>
+          <label class="consent"><input id="authorized" type="checkbox" required>
+            <span>Autorizo o uso deste e-mail para receber uma mensagem de boas-vindas, promoções e ofertas dos produtos desta campanha.</span>
+          </label>
+          <button id="submit" type="submit">Registrar meu interesse</button>
+          <p id="contact-status" role="status"></p>
+        </form>
+      </details>
+    </section>
     <noscript>Ative o JavaScript para abrir o destino da campanha.</noscript>
   </main>
 </body>
