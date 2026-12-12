@@ -58,15 +58,6 @@ main {
   text-shadow: 0 2px 6px rgba(20, 8, 24, .65);
   pointer-events: none;
 }
-h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.12; margin-bottom: .65rem; }
-fieldset { min-inline-size: 0; border: 1px solid #d6c6dc; border-radius: .75rem; padding: .75rem; margin: 1.4rem 0; }
-legend, summary { font-weight: 650; }
-.plan, .consent { display: flex; gap: .65rem; align-items: start; padding: .65rem; }
-.plan { border: 1px solid #d6c6dc; border-radius: .65rem; background: white; cursor: pointer; }
-.plan + .plan { margin-top: .5rem; }
-.plan strong, .plan span span { display: block; }
-.plan:has(input:checked) { border-color: #63336e; background: #f4e8f6; }
-input[type="radio"], input[type="checkbox"] { accent-color: #63336e; margin-top: .36rem; flex: none; }
 button {
   display: inline-block;
   border: 0;
@@ -78,20 +69,6 @@ button {
   background: #63336e;
   text-decoration: none;
   cursor: pointer;
-}
-details { border-top: 1px solid #d6c6dc; padding-top: .85rem; }
-summary { cursor: pointer; }
-.direct { display: block; padding: .85rem 0; color: #582960; font-weight: 650; text-underline-offset: .18em; }
-form { margin-top: .8rem; }
-#x-handle {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  border: 1px solid #b5a1bf;
-  border-radius: .5rem;
-  font: inherit;
-  font-size: 16px;
-  padding: .65rem;
 }
 .languages { display: flex; flex-wrap: wrap; gap: .5rem; }
 .languages button {
@@ -110,17 +87,42 @@ form { margin-top: .8rem; }
   box-shadow: 0 0 0 1px rgba(39, 27, 49, .25);
 }
 .languages button[aria-pressed="true"] { background: #63336e; border-color: #63336e; color: white; }
-.consent { padding: .8rem 0; }
-button:disabled { opacity: .7; cursor: wait; }
+
 :focus-visible { outline: 3px solid #9543a7; outline-offset: 3px; }
-#status:empty, #contact-status:empty { display: none; }
-
-@media (width < 900px) {
-  body { display: grid; grid-template-rows: auto 1fr; gap: 1rem; align-items: center; }
-  main { width: 100%; min-width: 0; }
+main { padding: 1rem; text-align: center; line-height: 1.2; }
+.languages { justify-content: center; gap: .35rem; }
+.languages button { font-size: .8rem; min-height: 36px; padding: .3rem .55rem; }
+h1 { margin: .55rem auto; font-size: clamp(1.12rem, 5vw, 1.55rem); text-wrap: balance; }
+h2, p { margin: 0; font-size: .95rem; }
+#preview h2 { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+#preview p { color: #861355; font-weight: 750; margin: .15rem 0 .45rem; }
+video { display: block; width: 100%; aspect-ratio: 16/9; background: #100c14; border-radius: .8rem; }
+.invite { margin: .65rem auto; text-wrap: balance; }
+.plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: .45rem .7rem;
+  border: 1px solid #c6accd;
+  border-radius: .75rem;
+  text-align: left;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  font-size: .81rem;
 }
-
-@media (max-width: 899px) {
+.plan + .plan { margin-top: .35rem; }
+.plan strong { display: block; font-size: 1rem; }
+.plan b { color: #63336e; font-size: 1.25rem; }
+.primary, .plan:hover { box-shadow: inset 0 0 0 2px #872969; border-color: #872969; }
+.primary b { background: #70225e; color: white; border-radius: 50%; padding: .15rem .4rem; }
+.plan:active { transform: scale(.99); }
+@media (width < 900px) {
+  body { padding: .65rem; }
+  .signature { margin: 0 auto .5rem; }
   body > .signature {
     padding: 0;
     background: none;
@@ -132,9 +134,9 @@ button:disabled { opacity: .7; cursor: wait; }
   }
 
   body > main {
-    width: calc(100% - 28px);
+    width: 100%;
     margin-inline: auto;
-    padding-inline: clamp(.75rem, 3vw, 1.5rem);
+    max-width: 30rem; padding: .6rem;
     border-radius: 20px;
     color: #160c1d;
     background: rgba(255, 249, 255, .18);
@@ -142,17 +144,24 @@ button:disabled { opacity: .7; cursor: wait; }
     backdrop-filter: blur(2px);
   }
 
-  /* Preserve contrast only behind text exposed to the wallpaper. */
-  main :is(h1, legend, p, details, .direct, noscript) {
-    background: rgba(255, 249, 255, .62);
-    border-radius: .5rem;
-    padding: .35rem .55rem;
+
+  .plan {
+    background: rgba(255, 249, 255, .18);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    border-color: #fff9;
   }
-
-  main :is(h1, legend, p, .direct) { width: fit-content; }
-  main .direct { color: #28092e; padding-block: .65rem; }
-
-  .plan { padding-block: .5rem; }
+  main :is(h1, h2, #preview p, .plan > span) {
+    display: block;
+    width: fit-content;
+    margin-inline: auto;
+    background: rgba(255, 249, 255, .78);
+    padding: .12rem .4rem;
+    border-radius: .4rem;
+  }
+  main .plan > span { margin-inline: 0; }
+  .plan { padding: .28rem .4rem; }
+  .plan b { color: white; text-shadow: 0 1px 4px #160c1d; }
 }
 
 @media (min-width: 900px) {

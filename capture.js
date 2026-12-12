@@ -1,46 +1,35 @@
+// Drop the 25-second clip and cover here. Keep the plans usable without media.
+const media = { video: "./assets/intro.mp4", poster: "./assets/intro-poster.jpg" };
+const video = document.querySelector("video");
+const cover = new Image();
+cover.onload = () => { video.poster = media.poster; };
+video.poster = "./wallpaper.jpg";
+cover.src = media.poster;
+video.addEventListener("error", () => { document.querySelector("#preview").hidden = true; });
+video.src = media.video;
+
+const languages = document.querySelector("#languages");
+const buttons = languages.querySelectorAll("[data-language]");
+function setLanguage(lang) {
+  const copy = translations[lang];
+  document.documentElement.lang = lang;
+  languages.setAttribute("aria-label", copy.language);
+  for (const node of document.querySelectorAll("[data-i18n]")) {
+    node.textContent = copy[node.dataset.i18n];
+  }
+  for (const button of buttons) {
+    button.setAttribute("aria-pressed", String(button.dataset.language === lang));
+  }
+}
+const preferred = navigator.language?.toLowerCase().split(/[-_]/)[0];
+setLanguage(["en", "es"].includes(preferred) ? preferred : "pt");
+for (const button of buttons) {
+  button.addEventListener("click", () => setLanguage(button.dataset.language));
+}
+
 const params = new URL(location.href).searchParams;
 const campaign = params.getAll("campaign").length === 1 ? params.get("campaign").trim() : null;
 const api = "https://plglyfsoahqckketfmkp.supabase.co/functions/v1";
-const status = document.querySelector("#status");
-const panel = document.querySelector("#campaign");
-const direct = document.querySelector("#continue");
-const form = document.querySelector("#opt-in");
-const handle = document.querySelector("#x-handle");
-const authorize = document.querySelector("#authorized");
-const submit = document.querySelector("#submit");
-const contactStatus = document.querySelector("#contact-status");
-const languageGroup = document.querySelector("#languages");
-const languageButtons = [...languageGroup.querySelectorAll("[data-language]")];
-const handlePattern = /^@[a-z0-9_]{1,15}$/i;
-let language = "pt";
-let verification;
-
-function show(element, key) {
-  element.dataset.i18n = key;
-  const text = translations[language][key];
-  element.textContent = key === "verifyX" && verification
-    ? text.replace("{recipient}", verification.recipient).replace("{code}", "RADAR " + verification.reference)
-    : text;
-}
-
-function setLanguage(next) {
-  language = next;
-  document.documentElement.lang = language;
-  languageGroup.setAttribute("aria-label", translations[language].language);
-  handle.placeholder = translations[language].placeholder;
-  for (const element of document.querySelectorAll("[data-i18n]")) {
-    show(element, element.dataset.i18n);
-  }
-  for (const button of languageButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.language === language));
-  }
-}
-
-const browserLanguage = navigator.language?.toLowerCase().split(/[-_]/)[0];
-setLanguage(["pt", "en", "es"].includes(browserLanguage) ? browserLanguage : "pt");
-for (const button of languageButtons) {
-  button.addEventListener("click", () => setLanguage(button.dataset.language));
-}
 
 function newAccessId() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -51,143 +40,38 @@ function newAccessId() {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-async function requestDestination(endpoint) {
-  const response = await fetch(endpoint, {
-    method: "POST", body: "{}", credentials: "omit", keepalive: true,
-    redirect: "error", signal: globalThis.AbortSignal?.timeout?.(15000),
-  });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error("capture_unavailable");
-  const result = await response.json();
-  const url = new URL(result.destination);
-  if (url.protocol !== "https:" || url.username || url.password || url.port) {
-    throw new Error("invalid_destination");
-  }
-  return { destination: url.href };
-}
-
-async function saveContact(event, context) {
-  event.preventDefault();
-  if (submit.disabled) return;
-  const suppliedHandle = handle.value.trim();
-  if (!handlePattern.test(suppliedHandle)) {
-    show(contactStatus, "invalidHandle");
-    handle.focus();
-    return;
-  }
-  if (!authorize.checked) {
-    show(contactStatus, "consentRequired");
-    authorize.focus();
-    return;
-  }
-  const plan = document.querySelector('input[name="interest"]:checked');
-  if (!plan) {
-    show(contactStatus, "planRequired");
-    document.querySelector('input[name="interest"]')?.focus();
-    return;
-  }
-  const payload = {
-    ...context,
-    x_handle: suppliedHandle,
-    language,
-    interest: plan.value,
-    consent_version: "x-welcome-offers-v1",
-    authorized: authorize.checked,
-  };
-  submit.disabled = true;
-  show(contactStatus, "saving");
-  try {
-    // Commit access and consent together. Never wait for the analytics POST.
-    await Promise.resolve();
-    if (!authorize.checked || handle.value.trim() !== suppliedHandle ||
-        plan.checked === false || language !== payload.language) {
-      show(contactStatus, "reviewContact");
-      submit.disabled = false;
-      return;
-    }
-    const response = await fetch(`${api}/radar-link-opt-in`, {
-      keepalive: true,
-      signal: globalThis.AbortSignal?.timeout?.(12000),
-      method: "POST",
-      redirect: "error",
-      credentials: "omit",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (response.status === 409) {
-      const result = await response.json();
-      show(contactStatus, result.status === "conflict" ? "contactConflict" : "accessExpired");
-      submit.disabled = false;
-      return;
-    }
-    if (response.status !== 202) throw new Error("opt_in_unavailable");
-    let receipt;
-    try { receipt = await response.json(); } catch { /* Older responses may omit details. */ }
-    let destination;
-    try {
-      const candidate = new URL(receipt?.destination);
-      if (candidate.origin === "https://privacy.com.br" && !candidate.username && !candidate.password) {
-        destination = candidate.href;
-        direct.href = destination;
-      }
-    } catch { /* Keep the campaign link if an older receipt omits its destination. */ }
-    const proof = receipt?.verification;
-    if (receipt?.status === "pending_verification" &&
-        typeof proof?.recipient === "string" && handlePattern.test(proof.recipient) &&
-        typeof proof.reference === "string" &&
-        /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(proof.reference)) {
-      verification = proof;
-    }
-    form.reset();
-    handle.disabled = true;
-    authorize.disabled = true;
-    show(contactStatus, verification && translations[language].verifyX ? "verifyX" : "saved");
-    if (translations[language].continuePrivacy) show(direct, "continuePrivacy");
-    // Never navigate away from a verification reference, or trust a URL parameter.
-    if (!proof && receipt?.status === "pending_verification" &&
-        destination) {
-      try { location.assign(destination); } catch { /* The direct link remains available. */ }
-    }
-    return;
-  } catch {
-    show(contactStatus, "saveError");
-    submit.disabled = false;
-  }
-}
-
+// Capture v2 accepts only UUIDs and campaign attribution. See README for reporting.
+const eventCodes = {
+  promo_assinatura_simples: "01",
+  promo_3_meses: "03",
+  promo_6_meses: "06",
+  promo_12_meses: "12",
+};
 function openCampaign() {
-  if (!campaign || !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(campaign)) {
-    show(status, "badCampaign");
-    return;
-  }
+  const active = ["demo-privacy-41f06a6ac10c4824a5f4045ed22156ab", "demonstracao-web-radar-7d7244b8"];
+  const slug = active.includes(campaign) ? campaign : active[0];
   const source = params.get("source")?.trim().toLowerCase();
   const placement = params.get("placement")?.trim().toLowerCase();
   const access = newAccessId();
   const context = {
-    campaign,
-    access,
+    campaign: slug,
     source: ["x", "web", "instagram", "facebook", "whatsapp"].includes(source) ? source : "other",
     placement: ["bio", "post", "photo", "video"].includes(placement) ? placement : "other",
   };
-  const endpoint = `${api}/radar-link-capture?${new URLSearchParams(context)}`;
-  direct.href = endpoint;
-  panel.hidden = false;
-  show(status, "empty");
-  // A late analytics result must never overwrite the plan-specific receipt.
-  let participating = false;
-  requestDestination(endpoint).then(result => {
-    if (participating) return;
-    if (!result) {
-      panel.hidden = true;
-      show(status, "unavailable");
-    } else {
-      direct.href = result.destination;
-    }
-  }).catch(() => { /* The GET fallback and transactional opt-in remain available. */ });
-  form.addEventListener("submit", event => {
-    participating = true;
-    void saveContact(event, context);
-  });
+
+  function record(code) {
+    // One unique click per plan per page load, including on retries.
+    const id = "ca40" + code + access.slice(6);
+    const query = new URLSearchParams({ ...context, access: id });
+    fetch(`${api}/radar-link-capture?${query}`, {
+      method: "POST", body: "{}", credentials: "omit", referrerPolicy: "no-referrer",
+      keepalive: true, redirect: "error",
+    }).catch(() => {});
+  }
+  for (const link of document.querySelectorAll("[data-plan]")) {
+    link.addEventListener("click", () => record(eventCodes[link.dataset.plan]));
+  }
+  record("00");
 }
 
 if (document.prerendering) {

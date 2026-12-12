@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://plglyfsoahqckketfmkp.supabase.co; base-uri 'none'; form-action 'none'">
-  <title data-i18n="title">Radar · Escolha sua promoção</title>
-  <link rel="stylesheet" href="./offers.css?v=x-visual-v2">
-  <script src="./translations.js?v=x-lang-v1" defer></script>
-  <script src="./capture.js?v=x-lang-v1" defer></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self'; connect-src https://plglyfsoahqckketfmkp.supabase.co; base-uri 'none'; form-action 'none'">
+  <title data-i18n="title">CasalAtrevido40 · Privacy</title>
+  <link rel="stylesheet" href="./offers.css?v=video1">
+  <script src="./translations.js?v=video1" defer></script>
+  <script src="./capture.js?v=video1" defer></script>
 </head>
 <body>
   <div class="signature" translate="no">CasalAtrevido40</div>
@@ -45,44 +45,29 @@
         ES
       </button>
     </div>
-    <p id="status" role="status" data-i18n="opening">Abrindo a campanha…</p>
-    <section id="campaign" hidden>
-      <h1 data-i18n="heading">Escolha sua promoção</h1>
-      <fieldset id="interests">
-        <legend data-i18n="plans">Planos e vantagens</legend>
-        <label class="plan">
-          <input type="radio" name="interest" value="promo_assinatura_simples">
-          <span><strong data-i18n="simple">Assinatura simples</strong><span data-i18n="simplePerk">1 foto dedicada</span></span>
-        </label>
-        <label class="plan">
-          <input type="radio" name="interest" value="promo_3_meses">
-          <span><strong data-i18n="three">3 meses</strong><span data-i18n="threePerk">1 chamada de vídeo de 10 minutos grátis, com agendamento</span></span>
-        </label>
-        <label class="plan">
-          <input type="radio" name="interest" value="promo_6_meses">
-          <span><strong data-i18n="six">6 meses</strong><span data-i18n="sixPerk">3 chamadas de vídeo agendadas de 10 minutos</span></span>
-        </label>
-        <label class="plan">
-          <input type="radio" name="interest" value="promo_12_meses">
-          <span><strong data-i18n="year">Assinatura anual</strong><span data-i18n="yearPerk">12 chamadas de vídeo de 10 minutos, uma por mês, agendadas</span></span>
-        </label>
-      </fieldset>
-      <p data-i18n="invitation">Para participar, autorize seu contato e participe da promoção — venha se divertir comigo</p>
-      <details id="contact">
-        <summary data-i18n="contact">Quero deixar meu contato</summary>
-        <form id="opt-in" novalidate>
-          <label for="x-handle" data-i18n="handle">Deixe seu contato do seu perfil do X</label>
-          <input id="x-handle" type="text" autocapitalize="none" spellcheck="false" maxlength="16" placeholder="@seuperfil" required>
-          <label class="consent"><input id="authorized" type="checkbox" required>
-            <span data-i18n="consent">Autorizo o uso deste @ para receber no X uma mensagem de boas-vindas e promoções e ofertas desta campanha.</span>
-          </label>
-          <button id="submit" type="submit" data-i18n="submit">Participar da promoção</button>
-          <p id="contact-status" role="status"></p>
-        </form>
-      </details>
-      <a id="continue" class="direct" rel="noreferrer" data-i18n="skip">Pular promoção e ir direto ao perfil no Privacy</a>
+    <h1 data-i18n="heading">Um gostinho do que rola a dois</h1>
+    <section id="preview" aria-labelledby="featured">
+      <h2 id="featured" data-i18n="featured">Vídeo em destaque</h2>
+      <p data-i18n="teaser">25 segundos só pra você</p>
+      <video controls playsinline preload="metadata" aria-labelledby="featured"></video>
     </section>
-    <noscript>Ative o JavaScript para abrir o destino da campanha.</noscript>
+    <h2 class="invite" data-i18n="invite">Escolha seu acesso e venha pro Privacy</h2>
+    <a class="plan" data-plan="promo_assinatura_simples" href="https://privacy.com.br/@Casalatrevido40" rel="noreferrer">
+      <span><strong data-i18n="simple">Assinatura simples</strong><span data-i18n="simplePerk">1 foto dedicada</span></span>
+      <b aria-hidden="true">→</b>
+    </a>
+    <a class="plan" data-plan="promo_3_meses" href="https://privacy.com.br/@Casalatrevido40" rel="noreferrer">
+      <span><strong data-i18n="three">3 meses</strong><span data-i18n="threePerk">1 chamada de vídeo de 10 minutos grátis, com agendamento</span></span>
+      <b aria-hidden="true">→</b>
+    </a>
+    <a class="plan" data-plan="promo_6_meses" href="https://privacy.com.br/@Casalatrevido40" rel="noreferrer">
+      <span><strong data-i18n="six">6 meses</strong><span data-i18n="sixPerk">3 chamadas de vídeo agendadas de 10 minutos</span></span>
+      <b aria-hidden="true">→</b>
+    </a>
+    <a class="plan primary" data-plan="promo_12_meses" href="https://privacy.com.br/@Casalatrevido40" rel="noreferrer">
+      <span><strong data-i18n="year">Assinatura anual</strong><span data-i18n="yearPerk">12 chamadas de vídeo de 10 minutos, uma por mês, agendadas</span></span>
+      <b aria-hidden="true">→</b>
+    </a>
   </main>
 </body>
 </html>
