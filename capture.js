@@ -1,12 +1,23 @@
-// Drop the 25-second clip and cover here. Keep the plans usable without media.
-const media = { video: "./assets/intro.mp4", poster: "./assets/intro-poster.jpg" };
+// Configuração pública. Preencha telegram com https://t.me/canal ou https://t.me/+convite.
+const config = {
+  video: "./assets/intro.mp4",
+  poster: "./assets/intro-poster.jpg",
+  telegram: "",
+};
+
+const telegram = document.querySelector("#telegram");
+if (/^https:\/\/t\.me\/(?:[a-zA-Z][a-zA-Z0-9_]{3,31}|\+[a-zA-Z0-9_-]+|joinchat\/[a-zA-Z0-9_-]+)\/?$/.test(config.telegram)) {
+  telegram.href = config.telegram;
+  telegram.hidden = false;
+}
+
 const video = document.querySelector("video");
 const cover = new Image();
-cover.onload = () => { video.poster = media.poster; };
+cover.onload = () => { video.poster = config.poster; };
 video.poster = "./wallpaper.jpg";
-cover.src = media.poster;
+cover.src = config.poster;
 video.addEventListener("error", () => { document.querySelector("#preview").hidden = true; });
-video.src = media.video;
+video.src = config.video;
 
 const languages = document.querySelector("#languages");
 const buttons = languages.querySelectorAll("[data-language]");
@@ -42,6 +53,7 @@ function newAccessId() {
 
 // Capture v2 accepts only UUIDs and campaign attribution. See README for reporting.
 const eventCodes = {
+  telegram: "20",
   promo_assinatura_simples: "01",
   promo_3_meses: "03",
   promo_6_meses: "06",
@@ -69,6 +81,7 @@ function openCampaign() {
     }).catch(() => {});
   }
   for (const link of document.querySelectorAll("[data-plan]")) {
+    if (link.hidden) continue;
     link.addEventListener("click", () => record(eventCodes[link.dataset.plan]));
   }
   record("00");

@@ -114,6 +114,21 @@ video { display: block; width: 100%; aspect-ratio: 16/9; background: #100c14; bo
   background: #fff;
   font-size: .81rem;
 }
+.plan[hidden] { display: none; }
+.brand {
+  flex: none;
+  object-fit: contain;
+  color: #271b31;
+  background: #fff;
+  padding: .25rem;
+  border-radius: .35rem;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.plan:not(.telegram) > span { flex: 1; }
+.telegram { justify-content: center; color: #123853; font-size: .92rem; font-weight: 700; }
+.telegram:hover { border-color: #147db1; box-shadow: inset 0 0 0 1px #147db1; }
+.plan + .telegram { margin-top: .65rem; }
 .plan + .plan { margin-top: .35rem; }
 .plan strong { display: block; font-size: 1rem; }
 .plan b { color: #63336e; font-size: 1.25rem; }
@@ -121,7 +136,13 @@ video { display: block; width: 100%; aspect-ratio: 16/9; background: #100c14; bo
 .primary b { background: #70225e; color: white; border-radius: 50%; padding: .15rem .4rem; }
 .plan:active { transform: scale(.99); }
 @media (width < 900px) {
-  body { padding: .65rem; }
+  body { padding: .5rem; }
+  .brand { width: clamp(44px, 13vw, 60px); }
+  .invite { font-size: clamp(.84rem, 4vw, .95rem); margin-block: .45rem; }
+  h1 { margin-block: .35rem; }
+  .plan strong { font-size: .92rem; }
+  .plan:not(.telegram) { font-size: .78rem; gap: .3rem; }
+  .plan + .plan { margin-top: .25rem; }
   .signature { margin: 0 auto .5rem; }
   body > .signature {
     padding: 0;

@@ -5,15 +5,16 @@ const translations = {
     "heading": "Um gostinho do que rola a dois",
     "featured": "Vídeo em destaque",
     "teaser": "25 segundos só pra você",
-    "invite": "Escolha seu acesso e venha pro Privacy",
+    "invite": "Escolha seu plano no Privacy",
     "simple": "Assinatura simples",
     "simplePerk": "1 foto dedicada",
     "three": "3 meses",
-    "threePerk": "1 chamada de vídeo de 10 minutos grátis, com agendamento",
+    "threePerk": "1 videochamada grátis de 10 min com hora marcada",
     "six": "6 meses",
     "sixPerk": "3 chamadas de vídeo agendadas de 10 minutos",
     "year": "Assinatura anual",
-    "yearPerk": "12 chamadas de vídeo de 10 minutos, uma por mês, agendadas"
+    "yearPerk": "12 videochamadas de 10 min, uma por mês, com hora marcada",
+    "telegram": "Telegram grátis · Prévias"
   },
   "en": {
     "title": "CasalAtrevido40 · Privacy",
@@ -21,15 +22,16 @@ const translations = {
     "heading": "A glimpse of us together",
     "featured": "Featured video",
     "teaser": "25 seconds just for you",
-    "invite": "Pick a plan and join us on Privacy",
+    "invite": "Pick your Privacy plan",
     "simple": "Simple subscription",
     "simplePerk": "1 dedicated photo",
     "three": "3 months",
-    "threePerk": "1 free 10-minute video call, scheduled",
+    "threePerk": "1 free scheduled 10-min video call",
     "six": "6 months",
     "sixPerk": "3 scheduled 10-minute video calls",
     "year": "Annual subscription",
-    "yearPerk": "12 scheduled 10-minute video calls, one per month"
+    "yearPerk": "12 scheduled 10-min video calls, one per month",
+    "telegram": "Telegram · Free previews"
   },
   "es": {
     "title": "CasalAtrevido40 · Privacy",
@@ -37,14 +39,15 @@ const translations = {
     "heading": "Un adelanto de lo nuestro",
     "featured": "Video destacado",
     "teaser": "25 segundos solo para ti",
-    "invite": "Elige tu plan y ven a Privacy",
+    "invite": "Elige tu plan en Privacy",
     "simple": "Suscripción simple",
     "simplePerk": "1 foto dedicada",
     "three": "3 meses",
-    "threePerk": "1 videollamada de 10 minutos gratis, con cita previa",
+    "threePerk": "1 videollamada gratis de 10 min con cita",
     "six": "6 meses",
     "sixPerk": "3 videollamadas programadas de 10 minutos",
     "year": "Suscripción anual",
-    "yearPerk": "12 videollamadas de 10 minutos, una por mes, programadas"
+    "yearPerk": "12 videollamadas de 10 min con cita, una al mes",
+    "telegram": "Telegram · Avances gratis"
   }
 };
