@@ -3,6 +3,8 @@ const config = {
   video: "./assets/intro.mp4",
   poster: "./assets/intro-poster.jpg",
   telegram: "",
+  supabaseUrl: "https://plglyfsoahqckketfmkp.supabase.co",
+  anonKey: "", // Somente chave pública publishable ou anon. Veja README.md.
 };
 
 const telegram = document.querySelector("#telegram");
@@ -59,6 +61,55 @@ const eventCodes = {
   promo_6_meses: "06",
   promo_12_meses: "12",
 };
+function sessionId() {
+  const name = "radar.storefront.session";
+  const id = newAccessId();
+  try {
+    const saved = sessionStorage.getItem(name);
+    if (/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(saved)) return saved;
+    sessionStorage.setItem(name, id);
+  } catch { /* Private browsing may limit storage to this page. */ }
+  return id;
+}
+
+function referrerOrigin() {
+  try {
+    const url = new URL(document.referrer);
+    if (["https:", "http:"].includes(url.protocol)) return url.origin.slice(0, 255);
+  } catch { /* No incoming referrer. */ }
+  return null;
+}
+
+let session;
+function reportChoice(plan) {
+  const key = config.anonKey?.trim();
+  if (!key || !config.supabaseUrl?.trim() || !Object.hasOwn(eventCodes, plan)) return;
+  try {
+    const url = new URL(config.supabaseUrl);
+    if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" ||
+        url.search || url.hash || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname)) return;
+    const headers = { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" };
+    if (!key.startsWith("sb_publishable_")) {
+      const parts = key.split(".");
+      if (parts.length !== 3 || JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))).role !== "anon") return;
+      headers.Authorization = "Bearer " + key;
+    }
+    session ??= sessionId();
+    const event = {
+      plan, language: document.documentElement.lang.toUpperCase(),
+      clicked_at: new Date().toISOString(), session_id: session, referrer: referrerOrigin(),
+    };
+    for (const field of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+      const value = params.get(field)?.trim();
+      event[field] = value && !value.includes("@") ? value.slice(0, 128) : null;
+    }
+    fetch(url.origin + "/rest/v1/radar_storefront_clicks", {
+      method: "POST", headers, body: JSON.stringify(event), keepalive: true,
+      credentials: "omit", referrerPolicy: "no-referrer", redirect: "error",
+    }).catch(() => {});
+  } catch { /* Invalid configuration or blocked network. Native links stay usable. */ }
+}
+
 function openCampaign() {
   const active = ["demo-privacy-41f06a6ac10c4824a5f4045ed22156ab", "demonstracao-web-radar-7d7244b8"];
   const slug = active.includes(campaign) ? campaign : active[0];
@@ -82,7 +133,10 @@ function openCampaign() {
   }
   for (const link of document.querySelectorAll("[data-plan]")) {
     if (link.hidden) continue;
-    link.addEventListener("click", () => record(eventCodes[link.dataset.plan]));
+    link.addEventListener("click", () => {
+      reportChoice(link.dataset.plan);
+      record(eventCodes[link.dataset.plan]);
+    });
   }
   record("00");
 }
